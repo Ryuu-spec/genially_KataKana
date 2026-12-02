@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiragana - Katakana Matching Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fdf8f5;
+            margin: 0;
+            padding: 0;
+            width: 1280px;
+            height: 720px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            width: 1216px;
+            height: 684px;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14.4px;
+            background-color: white;
+            padding: 10.8px 51.2px;
+            border-radius: 100px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+        }
+
+        .title {
+            font-size: clamp(24px, 51.2px, 48px);
+            font-weight: bold;
+            color: #333;
+        }
+
+        .title span {
+            color: #ff6b6b;
+        }
+
+        .timer {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 7.2px 25.6px;
+            border-radius: 10px;
+            font-size: clamp(18px, 32px, 28px);
+            font-weight: bold;
+            min-width: 153.6px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(255, 107, 107, 0.2);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25.6px;
+            padding: 0 25.6px;
+            flex: 1;
+            align-content: center;
+        }
+
+        .card {
+            aspect-ratio: 0.8;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            user-select: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+
+        .card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card.romaji {
+            background-color: #d6ebf5;
+            color: #000;
+            font-family: Arial, sans-serif;
+            font-weight: normal;
+            font-size: clamp(60px, 128px, 160px);
+            border: clamp(3px, 6.4px, 6px) solid white;
+        }
+
+        .card.hiragana {
+            background-color: white;
+            border: clamp(3px, 6.4px, 6px) solid #84c1e4;
+            font-family: 'Klee One', cursive;
+            font-weight: 600;
+            font-size: clamp(60px, 128px, 160px);
+            -webkit-text-stroke: 1.5px currentColor;
+        }
+
+        .card.selected {
+            border: 6px solid #ff6b6b;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.6), 0 8px 20px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .card.matched {
+            opacity: 0.3;
+            cursor: default;
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        .card.wrong {
+            animation: shake 0.2s;
+            border-color: #f44336;
+        }
+
+        .card.placeholder {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .card:hover:not(.matched):not(.selected):not(.placeholder) {
+            transform: scale(1.08) translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card:active:not(.matched):not(.placeholder) {
+            transform: scale(1.02);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -10px;
+            z-index: 9999;
+            pointer-events: none;
+            border-radius: 2px;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(720px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .restart-button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            width: clamp(35px, 51.2px, 50px);
+            height: clamp(35px, 51.2px, 50px);
+            border-radius: 50%;
+            font-size: clamp(16px, 25.6px, 22px);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-left: 25.6px;
+        }
+
+        .restart-button.show {
+            display: flex;
+        }
+
+        .restart-button:hover {
+            background-color: #ff5252;
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+
+        .restart-button:active {
+            transform: scale(0.95);
+        }
+    </style>
+
+<style>/* [hk] katakana cards */ .card.romaji{font-family:'Klee One',cursive!important;font-weight:600!important;font-size:110px!important;}</style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="header">
+            <h1 class="title">Hiragana - Katakana line <span>Ka</span></h1>
+            <div style="display: flex; align-items: center;">
+                <div class="timer" id="timer">00:00</div>
+                <button class="restart-button" id="restartBtn" onclick="restartGame()">↻</button>
+            </div>
+        </div>
+        <div class="game-board" id="gameBoard"></div>
+    </div>
+
+    <script>
+        const cardsTemplate = [
+            { type: 'romaji', value: 'カ', pair: 'か' },
+            { type: 'romaji', value: 'キ', pair: 'き' },
+            { type: 'hiragana', value: 'く', pair: 'ク', color: '#e65a1e' },
+            { type: 'hiragana', value: 'き', pair: 'キ', color: '#2d7d46' },
+            { type: 'hiragana', value: 'か', pair: 'カ', color: '#a183bd' },
+            { type: 'romaji', value: 'コ', pair: 'こ' },
+            { type: 'hiragana', value: 'け', pair: 'ケ', color: '#ee7a7a' },
+            { type: 'hiragana', value: 'こ', pair: 'コ', color: '#f49c00' },
+            { type: 'romaji', value: 'ク', pair: 'く' },
+            { type: 'romaji', value: 'ケ', pair: 'け' }
+        ];
+
+        const audioMap = {
+            'あ': '../audio/01_a.mp3',
+            'い': '../audio/02_i.mp3',
+            'う': '../audio/03_u.mp3',
+            'え': '../audio/04_e.mp3',
+            'お': '../audio/05_0.mp3',
+            'か': '../audio/06_ka.mp3',
+            'き': '../audio/07_ki.mp3',
+            'く': '../audio/08_ku.mp3',
+            'け': '../audio/09_ke.mp3',
+            'こ': '../audio/10_ko.mp3',
+            'さ': '../audio/11_sa.mp3',
+            'し': '../audio/12_shi.mp3',
+            'す': '../audio/13_su.mp3',
+            'せ': '../audio/14_se.mp3',
+            'そ': '../audio/15_so.mp3',
+            'た': '../audio/16_ta.mp3',
+            'ち': '../audio/17_chi.mp3',
+            'つ': '../audio/18_tsu.mp3',
+            'て': '../audio/19_te.mp3',
+            'と': '../audio/20_to.mp3',
+            'な': '../audio/21_na.mp3',
+            'に': '../audio/22_ni.mp3',
+            'ぬ': '../audio/23_nu.mp3',
+            'ね': '../audio/24_ne.mp3',
+            'の': '../audio/25_no.mp3',
+            'は': '../audio/26_ha.mp3',
+            'ひ': '../audio/27_hi.mp3',
+            'ふ': '../audio/28_fu.mp3',
+            'へ': '../audio/29_he.mp3',
+            'ほ': '../audio/30_ho.mp3',
+            'ま': '../audio/31_ma.mp3',
+            'み': '../audio/32_mi.mp3',
+            'む': '../audio/33_mu.mp3',
+            'め': '../audio/34_me.mp3',
+            'も': '../audio/35_mo.mp3',
+            'や': '../audio/36_ya.mp3',
+            'ゆ': '../audio/37_yu.mp3',
+            'よ': '../audio/38_yo.mp3',
+            'ら': '../audio/39_ra.mp3',
+            'り': '../audio/40_ri.mp3',
+            'る': '../audio/41_ru.mp3',
+            'れ': '../audio/42_re.mp3',
+            'ろ': '../audio/43_ro.mp3',
+            'わ': '../audio/44_wa.mp3',
+            'を': '../audio/45_wo.mp3',
+            'ん': '../audio/46_n.mp3'
+        };
+
+        let currentAudio = null;
+
+        function playHiraganaAudio(hiragana) {
+            const audioFile = audioMap[hiragana];
+            if (audioFile) {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+                currentAudio = new Audio(audioFile);
+                currentAudio.play().catch(e => console.log('Audio play failed:', e));
+            }
+        }
+
+        let selectedCards = [];
+        let matchedPairs = 0;
+        let startTime;
+        let timerInterval;
+        let gameStarted = false;
+        let isChecking = false;
+
+        function playCorrectSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = 523.25;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function playIncorrectSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = 200;
+            oscillator.type = 'sawtooth';
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.15);
+        }
+
+        function playCelebrationSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = freq;
+                oscillator.type = 'sine';
+                const startTime = audioContext.currentTime + (index * 0.15);
+                gainNode.gain.setValueAtTime(0.3, startTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+                oscillator.start(startTime);
+                oscillator.stop(startTime + 0.4);
+            });
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initGame() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            const shuffledCards = shuffleArray(cardsTemplate);
+            shuffledCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = `card ${card.type}`;
+                cardElement.textContent = card.value;
+                cardElement.dataset.value = card.value;
+                cardElement.dataset.pair = card.pair;
+                cardElement.dataset.index = index;
+                if (card.color && card.type === 'hiragana') {
+                    cardElement.style.color = card.color;
+                }
+                cardElement.addEventListener('click', handleCardClick);
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        function handleCardClick(e) {
+            if (!gameStarted) {
+                startTimer();
+                gameStarted = true;
+            }
+            const card = e.currentTarget;
+            if (card.classList.contains('matched') ||
+                card.classList.contains('selected') ||
+                isChecking) {
+                return;
+            }
+            if (selectedCards.length >= 2) return;
+
+            // 히라가나 카드는 자기 소리, 로마자 카드는 짝이 되는 히라가나 소리
+            playHiraganaAudio(card.classList.contains('hiragana') ? card.dataset.value : card.dataset.pair);
+
+            card.classList.add('selected');
+            selectedCards.push(card);
+            if (selectedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            isChecking = true;
+            const [card1, card2] = selectedCards;
+            const value1 = card1.dataset.value;
+            const value2 = card2.dataset.value;
+            const pair1 = card1.dataset.pair;
+            const pair2 = card2.dataset.pair;
+
+            if (value1 === pair2 && value2 === pair1) {
+                playCorrectSound();
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                card1.classList.remove('selected');
+                card2.classList.remove('selected');
+                matchedPairs++;
+                selectedCards = [];
+                isChecking = false;
+                if (matchedPairs === 5) endGame();
+            } else {
+                playIncorrectSound();
+                card1.classList.add('wrong');
+                card2.classList.add('wrong');
+                setTimeout(() => {
+                    card1.classList.remove('selected', 'wrong');
+                    card2.classList.remove('selected', 'wrong');
+                    selectedCards = [];
+                    isChecking = false;
+                }, 100);
+            }
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 10);
+        }
+
+        function updateTimer() {
+            const elapsed = Date.now() - startTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            document.getElementById('timer').textContent =
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#a29bfe', '#fd79a8'];
+            const shapes = ['●', '■', '★'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.fontSize = (Math.random() * 15 + 12) + 'px';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                confetti.style.animation = 'confetti-fall linear forwards';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 6000);
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            playCelebrationSound();
+            createConfetti();
+            document.getElementById('restartBtn').classList.add('show');
+        }
+
+        function restartGame() {
+            document.getElementById('restartBtn').classList.remove('show');
+            selectedCards = [];
+            matchedPairs = 0;
+            gameStarted = false;
+            isChecking = false;
+            clearInterval(timerInterval);
+            document.getElementById('timer').textContent = '00:00';
+            initGame();
+        }
+
+        initGame();
+    </script>
+<!-- [auto-fit] 16:9(1280x720) 기준으로 그린 뒤 프레임 크기에 맞춰 비율 그대로 축소/확대 (스크롤바 없음) -->
+<style>
+    html, body { width:100% !important; height:100% !important; overflow:hidden !important; }
+    body { display:block !important; }
+    .game-container { position:absolute; left:0; top:0; width:1280px !important; height:720px !important;
+                      padding:24px 40px 40px; transform-origin:0 0; }
+    @keyframes confetti-fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+    /* 카드 크기 고정: 오른쪽 아래 크게 보기 버튼과 겹치지 않게, 로마자가 카드 안에 들어가게 */
+    .game-board { grid-template-columns:repeat(5, 170px) !important; justify-content:center; gap:26px !important; padding:0 !important; }
+    .card.hiragana { font-size:110px !important; }
+    .card.romaji { font-size:88px !important; }
+</style>
+<script>
+(function () {
+    function fit() {
+        var c = document.getElementById('gameContainer');
+        if (!c) return;
+        var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        var x = (window.innerWidth - 1280 * s) / 2, y = (window.innerHeight - 720 * s) / 2;
+        c.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    }
+    window.addEventListener('resize', fit);
+    window.addEventListener('load', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit();
+})();
+</script>
+
+
+
+<!-- [fast-audio] 페이지가 열릴 때 소리를 미리 메모리에 올려 두고, 누르는 즉시 재생 -->
+<script>
+(function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = AC ? new AC() : null;
+    var buffers = {}, fallback = {}, current = null;
+    var map = (typeof audioMap !== 'undefined') ? audioMap : {};
+    Object.keys(map).forEach(function (ch) {
+        var url = map[ch];
+        var el = new Audio(url); el.preload = 'auto'; try { el.load(); } catch (e) {}
+        fallback[ch] = el;
+        if (ctx && window.fetch) {
+            fetch(url).then(function (r) { return r.arrayBuffer(); })
+                .then(function (ab) { return new Promise(function (ok, ng) { ctx.decodeAudioData(ab, ok, ng); }); })
+                .then(function (buf) { buffers[ch] = buf; })
+                .catch(function () {});
+        }
+    });
+    function unlock() { if (ctx && ctx.state === 'suspended') ctx.resume(); }
+    ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(function (ev) {
+        document.addEventListener(ev, unlock, { capture: true, passive: true });
+    });
+    window.playHiraganaAudio = function (ch) {
+        if (current) { try { current.stop ? current.stop() : (current.pause(), current.currentTime = 0); } catch (e) {} current = null; }
+        if (ctx && buffers[ch]) {
+            unlock();
+            var src = ctx.createBufferSource();
+            src.buffer = buffers[ch]; src.connect(ctx.destination); src.start(0);
+            current = src; return;
+        }
+        var el = fallback[ch];
+        if (el) { try { el.currentTime = 0; } catch (e) {} el.play().catch(function () {}); current = el; }
+    };
+})();
+</script>
+
+</body>
+</html>
