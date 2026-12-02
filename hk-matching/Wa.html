@@ -214,7 +214,7 @@
         }
     </style>
 
-<style>/* [hk] katakana cards */ .card.romaji{font-family:'Klee One',cursive!important;font-weight:600!important;font-size:110px!important;}</style>
+<style>/* [hk] */.card.romaji{background-color:white!important;border:6px solid #84c1e4!important;font-family:'Klee One',cursive!important;font-weight:600!important;font-size:110px!important;-webkit-text-stroke:1.5px currentColor;}.card.hiragana{background-color:#d6ebf5!important;border:6px solid white!important;color:#000;-webkit-text-stroke:0;}</style>
 </head>
 <body>
     <div class="game-container" id="gameContainer">
@@ -230,12 +230,12 @@
 
     <script>
         const cardsTemplate = [
-            { type: 'romaji', value: 'ン', pair: 'ん' },
-            { type: 'romaji', value: 'ワ', pair: 'わ' },
-            { type: 'romaji', value: 'ヲ', pair: 'を' },
-            { type: 'hiragana', value: 'わ', pair: 'ワ', color: '#f5a623' },
-            { type: 'hiragana', value: 'を', pair: 'ヲ', color: '#50c878' },
-            { type: 'hiragana', value: 'ん', pair: 'ン', color: '#5b9bd5' }
+            { type: 'romaji', value: 'ン', pair: 'ん', color: '#5b9bd5' },
+            { type: 'romaji', value: 'ワ', pair: 'わ', color: '#f5a623' },
+            { type: 'romaji', value: 'ヲ', pair: 'を', color: '#50c878' },
+            { type: 'hiragana', value: 'わ', pair: 'ワ' },
+            { type: 'hiragana', value: 'を', pair: 'ヲ' },
+            { type: 'hiragana', value: 'ん', pair: 'ン' }
         ];
 
         const audioMap = {
@@ -381,7 +381,7 @@
                     cardElement.dataset.value = card.value;
                     cardElement.dataset.pair = card.pair;
                     cardElement.dataset.index = cardIndex;
-                    if (card.color && card.type === 'hiragana') {
+                    if (card.color) {
                         cardElement.style.color = card.color;
                     }
                     cardElement.addEventListener('click', handleCardClick);

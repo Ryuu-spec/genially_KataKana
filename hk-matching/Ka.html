@@ -214,7 +214,7 @@
         }
     </style>
 
-<style>/* [hk] katakana cards */ .card.romaji{font-family:'Klee One',cursive!important;font-weight:600!important;font-size:110px!important;}</style>
+<style>/* [hk] */.card.romaji{background-color:white!important;border:6px solid #84c1e4!important;font-family:'Klee One',cursive!important;font-weight:600!important;font-size:110px!important;-webkit-text-stroke:1.5px currentColor;}.card.hiragana{background-color:#d6ebf5!important;border:6px solid white!important;color:#000;-webkit-text-stroke:0;}</style>
 </head>
 <body>
     <div class="game-container" id="gameContainer">
@@ -230,16 +230,16 @@
 
     <script>
         const cardsTemplate = [
-            { type: 'romaji', value: 'カ', pair: 'か' },
-            { type: 'romaji', value: 'キ', pair: 'き' },
-            { type: 'hiragana', value: 'く', pair: 'ク', color: '#e65a1e' },
-            { type: 'hiragana', value: 'き', pair: 'キ', color: '#2d7d46' },
-            { type: 'hiragana', value: 'か', pair: 'カ', color: '#a183bd' },
-            { type: 'romaji', value: 'コ', pair: 'こ' },
-            { type: 'hiragana', value: 'け', pair: 'ケ', color: '#ee7a7a' },
-            { type: 'hiragana', value: 'こ', pair: 'コ', color: '#f49c00' },
-            { type: 'romaji', value: 'ク', pair: 'く' },
-            { type: 'romaji', value: 'ケ', pair: 'け' }
+            { type: 'romaji', value: 'カ', pair: 'か', color: '#a183bd' },
+            { type: 'romaji', value: 'キ', pair: 'き', color: '#2d7d46' },
+            { type: 'hiragana', value: 'く', pair: 'ク' },
+            { type: 'hiragana', value: 'き', pair: 'キ' },
+            { type: 'hiragana', value: 'か', pair: 'カ' },
+            { type: 'romaji', value: 'コ', pair: 'こ', color: '#f49c00' },
+            { type: 'hiragana', value: 'け', pair: 'ケ' },
+            { type: 'hiragana', value: 'こ', pair: 'コ' },
+            { type: 'romaji', value: 'ク', pair: 'く', color: '#e65a1e' },
+            { type: 'romaji', value: 'ケ', pair: 'け', color: '#ee7a7a' }
         ];
 
         const audioMap = {
@@ -378,7 +378,7 @@
                 cardElement.dataset.value = card.value;
                 cardElement.dataset.pair = card.pair;
                 cardElement.dataset.index = index;
-                if (card.color && card.type === 'hiragana') {
+                if (card.color) {
                     cardElement.style.color = card.color;
                 }
                 cardElement.addEventListener('click', handleCardClick);
